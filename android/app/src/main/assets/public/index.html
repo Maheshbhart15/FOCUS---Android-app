@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Focus 15</title>
+<meta name="claude:search" content="Focus 15 is a bold, colourful phone planner for 15 days. It shows the one task to do now, a colour-coded timeline, a 25-minute focus timer, skip reasons with rescheduling, a dashboard of progress charts, and Excel import and export. Similar to a habit tracker or daily focus app.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;800&family=Manrope:wght@500;600;700;800&display=swap">
+<script src="xlsx.full.min.js"></script>
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+--bg:#EEF1F7;--card:#fff;--ink:#12121A;--mute:#5d6076;--bd:#12121A;--on:#12121A;--sel:#12121A;--selt:#fff;--sh:4px 4px 0 var(--bd);
+--lem:#FFE45E;--lil:#CDBBFF;--min:#A6F0C6;--pea:#FFB9A0;--sky:#A8D8FF;--pnk:#FFB8E0}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#14141C;--card:#242438;--ink:#F5F4FF;--mute:#a4a6c0;--bd:#050508;--sel:#FFE45E;--selt:#12121A}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#14141C;--card:#242438;--ink:#F5F4FF;--mute:#a4a6c0;--bd:#050508;--sel:#FFE45E;--selt:#12121A}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.45 "Manrope","Segoe UI",system-ui,sans-serif}
+h1,h2,.u{font-family:"Unbounded","Manrope",system-ui,sans-serif;letter-spacing:-.03em;margin:0}
+#app{max-width:480px;margin:0 auto;padding:18px 18px 140px}
+button{font:inherit;cursor:pointer;color:inherit}
+button:focus-visible,input:focus-visible{outline:3px solid var(--sel);outline-offset:2px}
+.mute{color:var(--mute);font-size:14px;font-weight:600}
+.head{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.head h1{font-size:30px;font-weight:800;line-height:1.05}
+.chip{display:inline-flex;align-items:center;gap:5px;border:2px solid var(--bd);border-radius:20px;padding:4px 11px;font-weight:800;font-size:13px;background:var(--card);color:var(--ink);white-space:nowrap}
+.chip.w{background:#fff;color:var(--on)}
+.strip{display:flex;gap:8px;overflow-x:auto;padding:16px 4px 14px;margin:0 -4px;scrollbar-width:none}
+.strip::-webkit-scrollbar{display:none}
+.d{flex:none;width:56px;padding:8px 0 9px;border-radius:18px;border:2px solid var(--bd);background:var(--card);text-align:center}
+.d small{display:block;color:var(--mute);font-size:12px;font-weight:700}
+.d b{display:block;font:800 18px "Unbounded",sans-serif}
+.d i{display:block;width:8px;height:8px;border-radius:50%;margin:5px auto 0;border:2px solid var(--bd);background:var(--card)}
+.d.on{background:var(--sel);color:var(--selt);box-shadow:3px 3px 0 var(--bd)}.d.on small{color:inherit;opacity:.7}
+.d.p100 i{background:var(--min)}.d.p50 i{background:var(--lem)}.d.p0 i{background:var(--pea)}
+.blk{border:2px solid var(--bd);border-radius:28px;box-shadow:var(--sh);color:var(--on)}
+.hero{background:var(--lem);padding:20px}
+.hero h2{font-size:27px;line-height:1.1;font-weight:800;margin:14px 0 12px;overflow-wrap:anywhere}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.sg{display:flex;gap:4px;margin:16px 0}
+.sg i{flex:1;height:12px;border:2px solid var(--bd);border-radius:7px;background:#fff}
+.sg i.d{background:#12121A}.sg i.s{background:var(--pea)}
+.acts{display:grid;grid-template-columns:1.4fr 1fr;gap:10px}
+.bt{border:2px solid var(--bd);border-radius:18px;padding:13px;font-weight:800;background:#fff;color:var(--on);box-shadow:3px 3px 0 var(--bd);text-align:center}
+.bt:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--bd)}
+.bt.ink{background:#12121A;color:#fff}
+.bt.wide{width:100%;margin-top:10px;display:block}
+.sec{display:flex;justify-content:space-between;align-items:baseline;margin:28px 0 12px}
+.sec h2{font-size:18px;font-weight:700}
+.tr{display:flex;gap:10px;margin-bottom:12px;align-items:stretch}
+.tm{width:44px;flex:none;font:700 12px "Unbounded",sans-serif;padding-top:18px;color:var(--mute)}
+.tc{flex:1;min-width:0;border:2px solid var(--bd);border-radius:22px;padding:12px;display:flex;gap:12px;align-items:center;box-shadow:3px 3px 0 var(--bd);color:var(--on);background:var(--c)}
+.ico{width:44px;height:44px;border-radius:14px;border:2px solid var(--bd);background:rgba(255,255,255,.7);display:grid;place-items:center;font-size:21px;flex:none}
+.tc .b{flex:1;min-width:0}.tc .t{font-weight:800;overflow-wrap:anywhere;line-height:1.25}
+.tc .m{font-size:13px;font-weight:700;opacity:.75}
+.tc.done{background:var(--card);color:var(--ink);box-shadow:none}.tc.done .t{text-decoration:line-through;opacity:.6}
+.tc.skipped{background:repeating-linear-gradient(135deg,var(--card) 0 9px,color-mix(in srgb,var(--pea) 45%,var(--card)) 9px 18px);color:var(--ink);box-shadow:none}
+.chk{width:38px;height:38px;border-radius:13px;border:2px solid var(--bd);background:#fff;color:#12121A;font-size:20px;font-weight:800;flex:none;display:grid;place-items:center}
+.done .chk{background:var(--min)}
+.sk{border:0;background:none;color:inherit;opacity:.7;font-size:13px;font-weight:700;padding:3px 0;text-decoration:underline}
+.pill{display:inline-block;font-size:12px;font-weight:800;border:2px solid var(--bd);border-radius:10px;padding:1px 8px;background:#fff;color:#12121A;margin:3px 4px 0 0}
+.nav{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom,0px));width:min(444px,calc(100% - 28px));background:var(--card);border:2px solid var(--bd);border-radius:30px;box-shadow:var(--sh);display:grid;grid-template-columns:1fr 74px 1fr 1fr;align-items:center;padding:6px;z-index:10}
+.nav button{border:0;background:none;padding:8px 0;border-radius:20px;font-weight:800;font-size:12px;color:var(--mute);display:flex;flex-direction:column;align-items:center;gap:1px}
+.nav button span{font-size:20px;line-height:1.1}
+.nav button.on{background:var(--sel);color:var(--selt)}
+.nav .plus{width:58px;height:58px;margin:-26px auto 0;border-radius:50%;border:2px solid var(--bd);background:var(--lem);color:#12121A;font-size:32px;font-weight:700;box-shadow:3px 3px 0 var(--bd);display:grid;place-items:center;padding:0}
+.card{background:var(--card);border:2px solid var(--bd);border-radius:24px;padding:16px;box-shadow:var(--sh);margin-bottom:14px}
+.big{background:var(--lil);padding:20px;margin-top:16px}
+.big .u{font-size:68px;font-weight:800;line-height:1}
+.st{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:16px 0 4px}
+.st div{border:2px solid var(--bd);border-radius:20px;padding:12px 8px;text-align:center;box-shadow:3px 3px 0 var(--bd);color:var(--on)}
+.st b{display:block;font:800 24px "Unbounded",sans-serif}.st span{font-size:12px;font-weight:700}
+.grid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.grid div{aspect-ratio:1;border-radius:14px;border:2px solid var(--bd);display:grid;place-items:center;font:700 13px "Unbounded",sans-serif;color:var(--on);background:var(--card)}
+.grid .f{border-style:dashed;color:var(--mute);background:none;border-color:var(--mute)}
+.rr{display:flex;align-items:center;gap:10px;margin:12px 0;font-weight:700;font-size:15px}
+.rr .bar{flex:1;height:16px;border:2px solid var(--bd);border-radius:9px;background:var(--bg);overflow:hidden}
+.rr .bar span{display:block;height:100%;background:var(--pea);border-right:2px solid var(--bd)}
+.tip{background:var(--lem);padding:16px;margin-bottom:14px}
+.btn{border:2px solid var(--bd);border-radius:20px;padding:14px 16px;background:var(--card);color:var(--ink);font-weight:800;box-shadow:3px 3px 0 var(--bd);display:flex;gap:12px;align-items:center;width:100%;text-align:left}
+.btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--bd)}
+.btn .i{width:42px;height:42px;border-radius:13px;border:2px solid var(--bd);display:grid;place-items:center;font-size:20px;flex:none;color:var(--on);background:var(--c,var(--lem))}
+.btn small{display:block;font-weight:600;color:var(--mute);font-size:13px}
+.stack{display:grid;gap:12px}
+.sheet{position:fixed;inset:0;background:rgba(10,10,20,.55);display:flex;align-items:flex-end;justify-content:center;z-index:20}
+.sheet>div{background:var(--bg);width:100%;max-width:480px;border:2px solid var(--bd);border-bottom:0;border-radius:30px 30px 0 0;padding:22px 18px calc(22px + env(safe-area-inset-bottom,0px));max-height:92%;overflow:auto;animation:up .22s ease-out}
+@keyframes up{from{transform:translateY(40px);opacity:0}}
+@media (prefers-reduced-motion:reduce){.sheet>div{animation:none}}
+.sheet h2{font-size:22px;font-weight:800;line-height:1.15}
+.rg{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}
+.rb{border:2px solid var(--bd);background:var(--c);color:var(--on);border-radius:18px;padding:12px;text-align:left;font-weight:800;box-shadow:3px 3px 0 var(--bd)}
+.rb span{display:block;font-size:24px}
+.rb.on{outline:4px solid var(--sel);outline-offset:2px}
+.cr{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 16px}
+.ch{border:2px solid var(--bd);background:var(--c);color:var(--on);border-radius:20px;padding:8px 14px;font-weight:800}
+.ch.on{outline:3px solid var(--sel);outline-offset:2px}
+input[type=text],input[type=time],input[type=date]{width:100%;padding:13px;border-radius:16px;border:2px solid var(--bd);background:var(--card);color:var(--ink);font:inherit;font-weight:700;margin:6px 0 12px}
+label{font-size:14px;color:var(--mute);font-weight:700}
+.toast{position:fixed;left:18px;right:18px;top:calc(12px + env(safe-area-inset-top,0px));max-width:444px;margin:auto;background:#12121A;color:#fff;border:2px solid #fff;padding:14px 16px;border-radius:18px;z-index:30;font-weight:800}
+.empty{text-align:center;color:var(--mute);padding:26px 0;font-weight:700}
+svg text{fill:var(--mute);font-size:9px;font-weight:700}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<input type="file" id="fi" accept=".xlsx,.xls,.csv" hidden>
+<script>
+var PAL=['#FFB8E0','#A8D8FF','#A6F0C6','#CDBBFF','#FFB9A0','#FFE45E'];
+var CC={YouTube:'#FFB8E0',Health:'#A6F0C6',Growth:'#A8D8FF',Review:'#CDBBFF'};
+var CE={YouTube:'🎬',Health:'💪',Growth:'📚',Review:'📝',Study:'📚',Work:'💼'};
+var REASONS=[['Distracted','😵'],['Too tired','🥱'],['No time','⏳'],['Not a priority','🤷'],['Task too big','🧱'],['Urgent thing','🚨']];
+var TIPS={'Distracted':'Distraction is your biggest leak. Put your phone in another room for your first work block.','Too tired':'Tiredness is your biggest leak. Move hard work to the morning and protect your sleep.','No time':'You are planning too much. Cut 1 or 2 tasks per day.','Not a priority':'These tasks may not serve your goal. Remove or replace them.','Task too big':'Split big tasks into 30-minute steps.','Urgent thing':'Urgent things keep popping up. Leave a free buffer slot every day.'};
+function pad(n){return (n<10?'0':'')+n}
+function ymd(d){return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())}
+function parse(s){var p=s.split('-');return new Date(+p[0],+p[1]-1,+p[2])}
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function uid(){return Math.random().toString(36).slice(2,9)}
+function col(c){if(CC[c])return CC[c];var h=0;for(var i=0;i<c.length;i++)h=(h*31+c.charCodeAt(i))>>>0;return PAL[h%PAL.length]}
+function seed(){
+  var b=[['07:00','Exercise','Health'],['09:00','Write script','YouTube'],['11:00','Record or edit video','YouTube'],['15:00','Study or learn','Growth'],['18:00','Post Shorts','YouTube'],['21:30','Review today, plan tomorrow','Review']];
+  var t=[];for(var d=0;d<15;d++)b.forEach(function(x){t.push({id:uid(),day:d,time:x[0],title:x[1],cat:x[2],status:'todo',reason:'',moved:0})});
+  return {start:ymd(new Date()),tasks:t,notif:false,updatedAt:0};
+}
+function load(){try{var r=localStorage.getItem('dayplan15');if(r)return JSON.parse(r)}catch(e){}return seed()}
+var S=load(),tab='today',sheet=null,toast='',notified={},resetArm=false,ref=null,cloudOK=false,timer=null,sync='This device only',DL=null,pending=null;
+var CAP=window.Capacitor,LN=null,NATIVE=false,focusEnd=0,schedT=null;
+function setSync(m){sync=m;var e=document.getElementById('sync');if(e)e.textContent=m}
+function save(){
+  S.updatedAt=Date.now();schedSoon();try{localStorage.setItem('dayplan15',JSON.stringify(S))}catch(e){}
+  if(ref&&cloudOK){setSync('Saving…');clearTimeout(timer);timer=setTimeout(function(){ref.set({json:JSON.stringify(S),updatedAt:S.updatedAt}).then(function(){setSync('Saved to your account')}).catch(function(){setSync('This device only')})},700)}
+}
+function todayIdx(){var a=parse(S.start),n=new Date();n=new Date(n.getFullYear(),n.getMonth(),n.getDate());return Math.round((n-a)/864e5)}
+function clamp(i){return Math.max(0,Math.min(14,i))}
+var view=clamp(todayIdx());
+function dayTasks(d){return S.tasks.filter(function(t){return t.day===d}).sort(function(a,b){return a.time<b.time?-1:1})}
+function pct(d){var l=dayTasks(d);return l.length?Math.round(100*l.filter(function(t){return t.status==='done'}).length/l.length):0}
+function dt(d){var x=parse(S.start);x.setDate(x.getDate()+d);return x}
+function say(m){toast=m;render();setTimeout(function(){toast='';render()},2800)}
+function mins(t){var p=t.split(':');return +p[0]*60+ +p[1]}
+function nowMin(){var n=new Date();return n.getHours()*60+n.getMinutes()}
+function streak(){var ti=todayIdx(),s=0;for(var d=Math.min(ti,14);d>=0;d--){if(pct(d)>=70)s++;else if(d<ti)break}return s}
+function segs(l){return '<div class="sg">'+l.map(function(t){return '<i class="'+(t.status==='done'?'d':t.status==='skipped'?'s':'')+'"></i>'}).join('')+'</div>'}
+function fmt(ms){ms=Math.max(0,ms);return pad(Math.floor(ms/60000))+':'+pad(Math.floor(ms/1000)%60)}
+
+function hero(){
+  var ti=todayIdx(),l=dayTasks(view),open=l.filter(function(t){return t.status==='todo'}),dn=l.filter(function(t){return t.status==='done'}).length;
+  if(view!==ti)return '<div class="blk hero"><span class="chip w">'+(view<ti?'Past day':'Coming up')+'</span><h2>Day '+(view+1)+' of 15</h2>'+segs(l)+'<div style="font-weight:700">'+dn+' of '+l.length+' tasks done</div></div>';
+  if(!open.length)return '<div class="blk hero" style="background:var(--min)"><span class="chip w">All clear</span><h2>Day complete 🎉</h2>'+segs(l)+'<div style="font-weight:700">Nothing left today. Rest well.</div></div>';
+  var n=nowMin(),cur=open.filter(function(t){return mins(t.time)<=n}).pop(),t=cur||open[0],diff=mins(t.time)-n;
+  var lbl=diff<=0?'Do this now':diff<60?'Starts in '+diff+' min':'Starts in '+Math.floor(diff/60)+'h '+(diff%60)+'m';
+  return '<div class="blk hero"><span class="chip w">● '+lbl+'</span><h2>'+esc(t.title)+'</h2><div class="row"><span class="chip w">⏰ '+t.time+'</span><span class="chip w">'+(CE[t.cat]||'✨')+' '+esc(t.cat)+'</span></div>'+segs(l)+'<div class="acts"><button class="bt ink" data-a="done" data-id="'+t.id+'">Done ✓</button><button class="bt" data-a="skip" data-id="'+t.id+'">Skip</button></div><button class="bt wide" data-a="focus" data-id="'+t.id+'">▶ Start 25-minute focus</button></div>';
+}
+function renderToday(){
+  var ti=todayIdx(),h='',hr=new Date().getHours(),g=hr<12?'Good morning':hr<17?'Good afternoon':'Good evening',l=dayTasks(view);
+  h+='<div class="head"><div><div class="mute">'+dt(view).toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long'})+'</div><h1>'+(view===ti?g:'Day '+(view+1))+'</h1></div><span class="chip">'+streak()+'🔥</span></div>';
+  h+='<div class="strip">';for(var d=0;d<15;d++){var pc=pct(d),k=d>ti?'':pc>=70?'p100':pc>=30?'p50':'p0';h+='<button class="d '+(d===view?'on ':'')+k+'" data-a="view" data-i="'+d+'"><small>'+dt(d).toLocaleDateString(undefined,{weekday:'short'})+'</small><b>'+dt(d).getDate()+'</b><i></i></button>'}h+='</div>';
+  h+=hero();
+  h+='<div class="sec"><h2>Timeline</h2><span class="mute">'+l.length+' tasks</span></div>';
+  if(!l.length)h+='<div class="empty">Nothing planned. Tap + to add a task, or import an Excel plan in the Data tab.</div>';
+  l.forEach(function(t){
+    h+='<div class="tr"><div class="tm">'+t.time+'</div><div class="tc '+t.status+'" style="--c:'+col(t.cat)+'"><div class="ico">'+(CE[t.cat]||'✨')+'</div><div class="b"><div class="t">'+esc(t.title)+'</div><div class="m">'+esc(t.cat)+'</div>'+(t.moved?'<span class="pill">Rescheduled</span>':'')+(t.status==='skipped'?'<span class="pill">Skipped · '+esc(t.reason)+'</span>':'')+(t.status==='todo'?'<div><button class="sk" data-a="skip" data-id="'+t.id+'">Skip this</button></div>':'')+'</div><button class="chk" aria-label="Toggle done" data-a="done" data-id="'+t.id+'">'+(t.status==='done'?'✓':'')+'</button></div></div>';
+  });
+  return h;
+}
+function trend(){
+  var ti=Math.min(todayIdx(),14),w=300,h=100,pts=[];if(ti<0)return '';
+  for(var i=0;i<=ti;i++)pts.push([ti?12+i*(w-24)/ti:150,h-14-pct(i)*(h-28)/100]);
+  var line=pts.map(function(p){return p[0].toFixed(1)+','+p[1].toFixed(1)}).join(' ');
+  var area=pts.length>1?'<polygon points="'+pts[0][0]+','+(h-14)+' '+line+' '+pts[pts.length-1][0]+','+(h-14)+'" fill="var(--sky)" opacity=".55"/><polyline points="'+line+'" fill="none" stroke="var(--ink)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>':'';
+  return '<svg viewBox="0 0 '+w+' '+h+'" width="100%" role="img" aria-label="Daily completion trend"><line x1="12" x2="288" y1="'+(h-14)+'" y2="'+(h-14)+'" stroke="var(--mute)" stroke-dasharray="3 3"/>'+area+pts.map(function(p){return '<circle cx="'+p[0]+'" cy="'+p[1]+'" r="5" fill="var(--lem)" stroke="var(--ink)" stroke-width="2.5"/>'}).join('')+'<text x="12" y="'+(h-2)+'">Day 1</text><text x="'+(ti?288:150)+'" y="'+(h-2)+'" text-anchor="end">Day '+(ti+1)+'</text></svg>';
+}
+function renderDash(){
+  var all=S.tasks,done=all.filter(function(t){return t.status==='done'}),sk=all.filter(function(t){return t.status==='skipped'}),ti=todayIdx(),ov=all.length?Math.round(100*done.length/all.length):0;
+  var h='<div class="head"><h1>Dashboard</h1><span class="chip">'+streak()+'🔥 streak</span></div>';
+  h+='<div class="blk big"><div class="mute" style="color:var(--on)">Overall progress</div><div class="u">'+ov+'%</div>'+segs(Array.apply(null,Array(15)).map(function(_,i){var q=pct(i);return {status:i>ti?'todo':q>=70?'done':q<30?'skipped':'todo'}}))+'<div style="font-weight:700">15-day view · '+done.length+' of '+all.length+' tasks done</div></div>';
+  h+='<div class="st"><div style="background:var(--min)"><b>'+done.length+'</b><span>done</span></div><div style="background:var(--pea)"><b>'+sk.length+'</b><span>skipped</span></div><div style="background:var(--lem)"><b>'+streak()+'</b><span>day streak</span></div></div>';
+  h+='<div class="sec"><h2>Daily trend</h2></div><div class="card">'+trend()+'</div>';
+  var cs={};all.forEach(function(t){var c=cs[t.cat]||(cs[t.cat]={d:0,n:0});c.n++;if(t.status==='done')c.d++});
+  h+='<div class="sec"><h2>By category</h2></div><div class="card">';
+  Object.keys(cs).forEach(function(k){var p=Math.round(100*cs[k].d/cs[k].n);h+='<div class="rr"><span>'+(CE[k]||'✨')+'</span><span style="width:80px;overflow:hidden;text-overflow:ellipsis">'+esc(k)+'</span><div class="bar"><span style="width:'+p+'%;background:'+col(k)+'"></span></div><b>'+p+'%</b></div>'});
+  h+='</div>';
+  var tb={Morning:[0,0],Afternoon:[0,0],Evening:[0,0]};all.forEach(function(t){if(t.status==='todo')return;var m=mins(t.time),k=m<720?'Morning':m<1020?'Afternoon':'Evening';tb[k][1]++;if(t.status==='done')tb[k][0]++});
+  var best=Object.keys(tb).filter(function(k){return tb[k][1]>=2}).sort(function(a,b){return tb[b][0]/tb[b][1]-tb[a][0]/tb[a][1]})[0];
+  if(best)h+='<div class="blk tip"><b class="u" style="font-size:15px">Your best time: '+best.toLowerCase()+'</b><p style="margin:8px 0 0;font-weight:600">You finish '+Math.round(100*tb[best][0]/tb[best][1])+'% of tasks scheduled then. Put your hardest work in that slot.</p></div>';
+  h+='<div class="sec"><h2>15-day map</h2></div><div class="card"><div class="grid">';
+  for(var i=0;i<15;i++){var pc=pct(i);h+=i>ti?'<div class="f">'+(i+1)+'</div>':'<div style="background:'+(pc>=70?'var(--min)':pc>=30?'var(--lem)':'var(--pea)')+'">'+(i+1)+'</div>'}
+  h+='</div><div class="mute" style="margin-top:12px">Green 70% or more, yellow 30% or more, orange below.</div></div>';
+  var rc={};sk.forEach(function(t){rc[t.reason]=(rc[t.reason]||0)+1});var ks=Object.keys(rc).sort(function(a,b){return rc[b]-rc[a]});
+  h+='<div class="sec"><h2>Why you skip</h2></div>';
+  if(!ks.length)h+='<div class="card mute">Nothing skipped yet. When you skip a task you pick a reason, and your pattern shows here.</div>';
+  else{h+='<div class="card">';ks.forEach(function(k){var e=(REASONS.filter(function(r){return r[0]===k})[0]||['','•'])[1];h+='<div class="rr"><span>'+e+'</span><span style="width:96px">'+esc(k)+'</span><div class="bar"><span style="width:'+Math.round(100*rc[k]/sk.length)+'%"></span></div><b>'+rc[k]+'</b></div>'});h+='</div><div class="blk tip" style="background:var(--sky)"><b class="u" style="font-size:15px">What to change</b><p style="margin:8px 0 0;font-weight:600">'+(TIPS[ks[0]]||'')+'</p></div>'}
+  return h+'<button class="btn" data-a="export"><span class="i" style="--c:var(--min)">📤</span><span>Export dashboard to Excel<small>Tasks, status, skip reasons, daily summary</small></span></button>';
+}
+function renderData(){
+  var rem=NATIVE?'Each task gets a phone alarm at its time, even when the app is closed or the phone is locked. If reminders do not ring, allow notifications and alarms for Focus 15 in your phone settings.':'Reminders ring at each task’s time while this page is open. For alerts when it is closed, use the phone app or Google Calendar.';
+  var h='<div class="head"><h1>Plan and data</h1></div><div class="sec"><h2>Excel</h2></div><div class="stack">'
+  +'<button class="btn" data-a="upload"><span class="i" style="--c:var(--lem)">📥</span><span>Upload your plan<small>.xlsx or .csv with Day, Time, Task, Category</small></span></button>'
+  +'<button class="btn" data-a="template"><span class="i" style="--c:var(--sky)">📄</span><span>Download Excel template<small>Fill it in, then upload it here</small></span></button>'
+  +'<button class="btn" data-a="export"><span class="i" style="--c:var(--min)">📤</span><span>Export progress to Excel<small>Everything with status and skip reasons</small></span></button></div>';
+  h+='<div class="sec"><h2>Reminders</h2></div><div class="card"><p style="margin-top:0">Status: <b>'+(S.notif?'On':'Off')+'</b></p><p class="mute">'+rem+'</p><button class="bt ink wide" style="margin-top:0" data-a="notif">Turn on reminders</button></div>';
+  h+='<div class="sec"><h2>Saving</h2></div><div class="card"><div style="font-weight:800" id="sync">'+esc(NATIVE?'Saved on this phone':sync)+'</div><p class="mute" style="margin-bottom:0">Every tick and skip saves automatically. Use Export to Excel for a backup copy.</p></div>';
+  h+='<div class="sec"><h2>Day 1</h2></div><div class="card"><label>Your plan starts on</label><input type="date" id="start" value="'+S.start+'"><button class="bt" data-a="start">Save date</button></div>';
+  h+='<div class="sec"><h2>Reset</h2></div><div class="card"><button class="bt wide" style="margin-top:0" data-a="reset">'+(resetArm?'Tap again to erase everything':'Reset to sample plan')+'</button></div>';
+  return h;
+}
+function renderSheet(){
+  if(!sheet)return '';
+  if(sheet.type==='focus')return '<div class="sheet" data-a="nop"><div style="text-align:center"><div class="mute">Focusing on</div><h2 style="margin:6px 0 12px">'+esc(sheet.title)+'</h2><div id="ft" class="u" style="font-size:72px;font-weight:800;background:var(--lem);color:var(--on);border:2px solid var(--bd);border-radius:28px;box-shadow:var(--sh);padding:18px 0">'+fmt(focusEnd-Date.now())+'</div><p class="mute">Put the phone down. One task only.</p><div class="stack"><button class="bt ink wide" style="margin:0" data-a="fstop" data-w="done">Finished early, mark done</button><button class="bt wide" style="margin:0" data-a="fstop" data-w="stop">Stop session</button></div></div></div>';
+  if(sheet.type==='add'){
+    var c='';['YouTube','Health','Growth','Review'].forEach(function(k){c+='<button class="ch'+(sheet.cat===k?' on':'')+'" style="--c:'+col(k)+'" data-a="cat" data-c="'+k+'">'+(CE[k]||'')+' '+k+'</button>'});
+    return '<div class="sheet" data-a="close"><div><h2 style="margin-bottom:12px">New task</h2><label>What will you do?</label><input type="text" id="nt" placeholder="e.g. Film intro" value="'+esc(sheet.title||'')+'"><label>Time</label><input type="time" id="nm" value="'+(sheet.time||'10:00')+'"><label>Category</label><div class="cr">'+c+'</div><button class="bt ink wide" style="margin:0" data-a="addsave">Add to Day '+(view+1)+'</button></div></div>';
+  }
+  if(sheet.type==='import'){
+    var n=pending.length,days={};pending.forEach(function(t){days[t.day]=1});
+    return '<div class="sheet" data-a="close"><div><h2>Found '+n+' tasks</h2><div class="mute" style="margin:6px 0 14px">Across '+Object.keys(days).length+' days. How should I use them?</div><div class="stack"><button class="btn" data-a="imp" data-w="replace"><span class="i" style="--c:var(--lem)">🔄</span><span>Replace my plan<small>Starts fresh. Current progress is cleared.</small></span></button><button class="btn" data-a="imp" data-w="add"><span class="i" style="--c:var(--min)">➕</span><span>Add to my plan<small>Keeps everything you already have</small></span></button></div></div></div>';
+  }
+  var t=S.tasks.filter(function(x){return x.id===sheet.id})[0];if(!t)return '';
+  var r='';REASONS.forEach(function(x,i){r+='<button class="rb'+(sheet.reason===x[0]?' on':'')+'" style="--c:'+PAL[i%6]+'" data-a="reason" data-r="'+x[0]+'"><span>'+x[1]+'</span>'+x[0]+'</button>'});
+  return '<div class="sheet" data-a="close"><div><h2>Skip “'+esc(t.title)+'”?</h2><div class="mute" style="margin-top:4px">Pick the honest reason. It shows your pattern later.</div><div class="rg">'+r+'</div><div class="mute" style="margin-bottom:10px">Then what?</div><div class="stack"><button class="bt ink wide" style="margin:0" data-a="skipgo" data-w="later">Do it later today (+2 hours)</button><button class="bt wide" style="margin:0" data-a="skipgo" data-w="tom">Move to tomorrow</button><button class="bt wide" style="margin:0" data-a="skipgo" data-w="no">Just skip it</button></div></div></div>';
+}
+function render(){
+  var h=tab==='today'?renderToday():tab==='dash'?renderDash():renderData();
+  var N=[['today','🏠','Today'],['dash','📊','Stats'],['data','🗂️','Data']];
+  function nb(x){return '<button class="'+(tab===x[0]?'on':'')+'" data-a="tab" data-t="'+x[0]+'"><span>'+x[1]+'</span>'+x[2]+'</button>'}
+  h+='<div class="nav">'+nb(N[0])+'<button class="plus" aria-label="Add task" data-a="add">+</button>'+nb(N[1])+nb(N[2])+'</div>'+renderSheet()+(toast?'<div class="toast" role="status">'+esc(toast)+'</div>':'');
+  var s=window.scrollY;document.getElementById('app').innerHTML=h;window.scrollTo(0,s);
+}
+function find(id){return S.tasks.filter(function(t){return t.id===id})[0]}
+function clone(t,day,time){S.tasks.push({id:uid(),day:day,time:time,title:t.title,cat:t.cat,status:'todo',reason:'',moved:(t.moved||0)+1})}
+
+/* Excel */
+function normTime(v){
+  if(v===''||v==null)return '09:00';
+  if(typeof v==='number'){var m=Math.round((v%1)*1440);return pad(Math.floor(m/60)%24)+':'+pad(m%60)}
+  var s=String(v).trim().toLowerCase(),x=s.match(/(\d{1,2})(?::(\d{2}))?\s*(am|pm)?/);if(!x)return '09:00';
+  var h=+x[1],mi=+(x[2]||0);if(x[3]==='pm'&&h<12)h+=12;if(x[3]==='am'&&h===12)h=0;return pad(h%24)+':'+pad(Math.min(mi,59));
+}
+function parseDays(v){
+  var s=String(v==null?'':v).trim().toLowerCase(),out=[];
+  if(!s||/all|daily|every/.test(s)){for(var i=0;i<15;i++)out.push(i);return out}
+  s.split(/[,;]/).forEach(function(p){var r=p.trim().match(/^(\d+)\s*(?:-|to)\s*(\d+)$/),n=p.trim().match(/^\d+$/);
+    if(r){for(var i=+r[1];i<=+r[2];i++)if(i>=1&&i<=15)out.push(i-1)}else if(n&&+n[0]>=1&&+n[0]<=15)out.push(+n[0]-1)});
+  return out;
+}
+function importRows(rows){
+  var res=[];
+  rows.forEach(function(r){
+    var k={};Object.keys(r).forEach(function(h){var l=h.toLowerCase();if(/day/.test(l))k.day=h;else if(/time|when/.test(l))k.time=h;else if(/task|title|activity|work|what/.test(l))k.task=h;else if(/cat|type|area/.test(l))k.cat=h});
+    var title=String(k.task?r[k.task]:'').trim();if(!title)return;
+    var cat=String(k.cat?r[k.cat]:'').trim()||'General',time=normTime(k.time?r[k.time]:'');
+    parseDays(k.day?r[k.day]:'').forEach(function(d){res.push({id:uid(),day:d,time:time,title:title,cat:cat,status:'todo',reason:'',moved:0})});
+  });
+  return res;
+}
+function readFile(f){
+  if(typeof XLSX==='undefined'){say('The Excel reader did not load. Check your connection and try again.');return}
+  var rd=new FileReader();
+  rd.onload=function(e){try{var wb=XLSX.read(new Uint8Array(e.target.result),{type:'array'}),rows=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{defval:''});
+    var t=importRows(rows);if(!t.length){say('No tasks found. Use the columns Day, Time, Task, Category.');return}
+    pending=t;sheet={type:'import'};render()}catch(x){say('Could not read that file.')}};
+  rd.onerror=function(){say('Could not open that file.')};
+  rd.readAsArrayBuffer(f);
+}
+function saveXlsx(wb,name){
+  if(!DL){say('Saving files is not available here. Open this in claude.ai or the phone app.');return}
+  try{var buf=XLSX.write(wb,{bookType:'xlsx',type:'array'});DL.save({filename:name,data:buf}).then(function(){say('Excel file ready.')}).catch(function(e){if(!e||e.code!=='declined')say('Could not save the file.')})}catch(x){say('Could not build the Excel file.')}
+}
+function doTemplate(){
+  if(typeof XLSX==='undefined'){say('The Excel tools did not load.');return}
+  var ws=XLSX.utils.aoa_to_sheet([['Day','Time','Task','Category'],['all','07:00','Exercise','Health'],['all','09:00','Write script','YouTube'],['1-5','15:00','Study','Growth'],['3','18:00','Post Shorts','YouTube'],['all','21:30','Plan tomorrow','Review']]);
+  ws['!cols']=[{wch:8},{wch:8},{wch:30},{wch:14}];var wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Plan');saveXlsx(wb,'focus15-template.xlsx');
+}
+function doExport(){
+  if(typeof XLSX==='undefined'){say('The Excel tools did not load.');return}
+  var rows=[['Day','Date','Time','Task','Category','Status','Skip reason','Rescheduled']];
+  S.tasks.slice().sort(function(a,b){return a.day-b.day||(a.time<b.time?-1:1)}).forEach(function(t){rows.push([t.day+1,ymd(dt(t.day)),t.time,t.title,t.cat,t.status==='done'?'Done':t.status==='skipped'?'Skipped':'Pending',t.reason||'',t.moved?'Yes':'No'])});
+  var sm=[['Day','Date','Tasks','Done','Skipped','Completion %']];
+  for(var d=0;d<15;d++){var l=dayTasks(d);sm.push([d+1,ymd(dt(d)),l.length,l.filter(function(t){return t.status==='done'}).length,l.filter(function(t){return t.status==='skipped'}).length,pct(d)])}
+  var w1=XLSX.utils.aoa_to_sheet(rows),w2=XLSX.utils.aoa_to_sheet(sm);w1['!cols']=[{wch:6},{wch:12},{wch:8},{wch:32},{wch:14},{wch:10},{wch:18},{wch:12}];w2['!cols']=[{wch:6},{wch:12},{wch:8},{wch:8},{wch:9},{wch:14}];
+  var wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,w1,'Tasks');XLSX.utils.book_append_sheet(wb,w2,'Daily summary');saveXlsx(wb,'focus15-progress-'+ymd(new Date())+'.xlsx');
+}
+
+/* Phone app: alarms and file share */
+function initNative(){
+  try{if(!(CAP&&CAP.isNativePlatform&&CAP.isNativePlatform()))return;
+    NATIVE=true;LN=CAP.Plugins.LocalNotifications;var FS=CAP.Plugins.Filesystem,SH=CAP.Plugins.Share;
+    DL={save:function(o){var u=new Uint8Array(o.data),b='';for(var i=0;i<u.length;i+=8192)b+=String.fromCharCode.apply(null,u.subarray(i,i+8192));
+      return FS.writeFile({path:o.filename,data:btoa(b),directory:'CACHE'}).then(function(r){return SH.share({title:o.filename,url:r.uri,dialogTitle:'Save or send your Excel file'})})}};
+    schedSoon();
+  }catch(e){}
+}
+function schedSoon(){if(!LN)return;clearTimeout(schedT);schedT=setTimeout(schedule,600)}
+function schedule(){
+  if(!LN||!S.notif)return;
+  LN.checkPermissions().then(function(p){if(p.display!=='granted')return;
+    return LN.getPending().then(function(pd){var keep=pd.notifications.filter(function(n){return n.id!==9999});return keep.length?LN.cancel({notifications:keep}):0}).then(function(){
+      var now=Date.now(),list=[];
+      S.tasks.forEach(function(t){if(t.status!=='todo')return;var d=dt(t.day),q=t.time.split(':');d.setHours(+q[0],+q[1],0,0);if(d.getTime()>now+1000)list.push({at:d,t:t})});
+      list.sort(function(a,b){return a.at-b.at});
+      var n=list.slice(0,200).map(function(x,i){return {id:i+1,title:'Time for: '+x.t.title,body:x.t.time+' · '+x.t.cat,schedule:{at:x.at,allowWhileIdle:true}}});
+      return n.length?LN.schedule({notifications:n}):0})}).catch(function(){});
+}
+function enableReminders(){
+  if(LN){
+    LN.requestPermissions().then(function(p){
+      if(p.display!=='granted'){say('Allow notifications for Focus 15 in your phone settings.');return}
+      S.notif=true;
+      var ex=LN.checkExactNotificationSetting?LN.checkExactNotificationSetting():Promise.resolve({exact_alarm:'granted'});
+      return ex.then(function(r){if(r.exact_alarm==='denied'&&LN.changeExactNotificationSetting)return LN.changeExactNotificationSetting()}).then(function(){save();render();say('Reminders are on.')});
+    }).catch(function(){say('Could not turn on reminders.')});return;
+  }
+  try{Notification.requestPermission().then(function(p){S.notif=p==='granted';save();render();say(p==='granted'?'Reminders are on while this page is open.':'Permission was not given.')})}catch(x){say('Notifications are not available here.')}
+}
+
+document.getElementById('fi').addEventListener('change',function(e){var f=e.target.files[0];e.target.value='';if(f)readFile(f)});
+document.getElementById('app').addEventListener('click',function(e){
+  var el=e.target.closest('[data-a]');if(!el)return;
+  if(el.classList.contains('sheet')&&e.target!==el)return;
+  var a=el.dataset.a,id=el.dataset.id,t;
+  if(a!=='reset')resetArm=false;
+  if(a==='upload'){document.getElementById('fi').click();return}
+  if(a==='template'){doTemplate();return}
+  if(a==='export'){doExport();return}
+  if(a==='nop')return;
+  if(a==='tab'){tab=el.dataset.t;sheet=null;window.scrollTo(0,0)}
+  else if(a==='view'){view=+el.dataset.i}
+  else if(a==='done'){t=find(id);t.status=t.status==='done'?'todo':'done';save()}
+  else if(a==='skip'){sheet={type:'skip',id:id,reason:''}}
+  else if(a==='reason'){sheet.reason=el.dataset.r}
+  else if(a==='skipgo'){
+    if(!sheet.reason){say('Pick a reason first.');return}
+    t=find(sheet.id);t.status='skipped';t.reason=sheet.reason;var w=el.dataset.w,n=nowMin();
+    if(w==='later'){var m=Math.min(n+120,23*60+30);clone(t,t.day,pad(Math.floor(m/60))+':'+pad(m%60))}
+    else if(w==='tom'){if(t.day>=14){say('Day 15 is the last day of this plan.');return}clone(t,t.day+1,t.time)}
+    sheet=null;save();say(w==='no'?'Skipped and logged.':'Skipped, logged and rescheduled.');return
+  }
+  else if(a==='imp'){if(el.dataset.w==='replace')S.tasks=pending;else S.tasks=S.tasks.concat(pending);var c=pending.length;pending=null;sheet=null;save();tab='today';view=clamp(todayIdx());say(c+' tasks imported.');return}
+  else if(a==='focus'){t=find(id);focusEnd=Date.now()+25*60000;sheet={type:'focus',id:id,title:t.title};if(LN)LN.schedule({notifications:[{id:9999,title:'Focus session complete',body:t.title,schedule:{at:new Date(focusEnd),allowWhileIdle:true}}]}).catch(function(){})}
+  else if(a==='fstop'){if(el.dataset.w==='done'){t=find(sheet.id);if(t)t.status='done';save()}focusEnd=0;sheet=null;if(LN)LN.cancel({notifications:[{id:9999}]}).catch(function(){})}
+  else if(a==='add'){sheet={type:'add',cat:'YouTube'}}
+  else if(a==='cat'){sheet.title=document.getElementById('nt').value;sheet.time=document.getElementById('nm').value;sheet.cat=el.dataset.c}
+  else if(a==='addsave'){var v=document.getElementById('nt').value.trim();if(!v){say('Enter a task name.');return}
+    S.tasks.push({id:uid(),day:view,time:document.getElementById('nm').value||'10:00',title:v,cat:sheet.cat,status:'todo',reason:'',moved:0});sheet=null;save()}
+  else if(a==='close'){sheet=null}
+  else if(a==='notif'){enableReminders();return}
+  else if(a==='start'){var v2=document.getElementById('start').value;if(v2){S.start=v2;save();view=clamp(todayIdx());say('Start date saved.');return}}
+  else if(a==='reset'){if(!resetArm){resetArm=true}else{S=seed();resetArm=false;save();view=clamp(todayIdx());tab='today'}}
+  render();
+});
+function tick(){
+  var n=new Date(),hm=pad(n.getHours())+':'+pad(n.getMinutes()),ti=todayIdx();if(ti<0||ti>14)return;
+  dayTasks(ti).forEach(function(t){var k=t.id+hm;
+    if(t.status==='todo'&&t.time===hm&&!notified[k]){notified[k]=1;
+      if(!NATIVE){try{if(S.notif&&Notification.permission==='granted')new Notification('Time for: '+t.title,{body:t.time+' · '+t.cat})}catch(e){}}
+      if(document.visibilityState==='visible'&&!sheet)say('Now: '+t.title)}});
+}
+setInterval(function(){tick();if(tab==='today'&&!sheet&&!toast)render()},30000);
+setInterval(function(){
+  if(!focusEnd)return;var left=focusEnd-Date.now();
+  if(left<=0){focusEnd=0;sheet=null;render();say('Focus session complete. Nice work!');return}
+  var e=document.getElementById('ft');if(e)e.textContent=fmt(left);
+},1000);
+document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')schedSoon()});
+initNative();tick();render();
+
+/* Web only: save to account and Excel download */
+(async function(){
+  if(NATIVE||!window.claude||!claude.use)return;
+  try{DL=await claude.use('downloads')}catch(e){}
+  try{
+    var u=await claude.use('user'),d=await claude.use('db');if(!u||!d)return;
+    var id=await u.id();if(!id)return;
+    ref=d.doc('data/users/'+id+'/plan');
+    var snap=await ref.get();
+    if(snap.metadata&&snap.metadata.fromCache)return;
+    cloudOK=true;
+    if(snap.exists){var c=snap.data();
+      if(c&&c.json&&(c.updatedAt||0)>(S.updatedAt||0)){S=JSON.parse(c.json);try{localStorage.setItem('dayplan15',JSON.stringify(S))}catch(e){}view=clamp(todayIdx());render()}
+      else if((S.updatedAt||0)>(c.updatedAt||0)){save()}
+    }else if(S.updatedAt){save()}
+    setSync('Saved to your account');
+  }catch(e){}
+})();
+</script>
+</body>
+</html>

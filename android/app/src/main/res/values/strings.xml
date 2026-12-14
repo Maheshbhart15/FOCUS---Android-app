@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Focus 15</string>
+    <string name="title_activity_main">Focus 15</string>
+    <string name="package_name">com.focus15.app</string>
+    <string name="custom_url_scheme">com.focus15.app</string>
+</resources>

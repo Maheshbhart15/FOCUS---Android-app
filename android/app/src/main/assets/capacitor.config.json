@@ -1,0 +1,8 @@
+{
+	"appId": "com.focus15.app",
+	"appName": "Focus 15",
+	"webDir": "www",
+	"android": {
+		"backgroundColor": "#f3f1fa"
+	}
+}
